@@ -1,61 +1,50 @@
-
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from sqlalchemy import func
-from app.auth import require_officer
-from app.database import SessionLocal
+
+from app.auth import get_db, require_officer
 from app.models.application import Application
+from app.models.user import User
+from app.schemas.application import ApplicationResponse
 
-router = APIRouter(prefix="/officer", tags=["Officer Dashboard"])
-
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+router = APIRouter(prefix="/officer", tags=["Officer"])
 
 
 @router.get("/dashboard")
-def dashboard(
+def officer_dashboard(
     db: Session = Depends(get_db),
-    officer=Depends(require_officer)
+    officer: User = Depends(require_officer),
 ):
+    total = db.query(Application).count()
 
-    total = db.query(func.count(Application.id)).scalar()
+    pending = db.query(Application).filter(
+        Application.status.in_(
+            ["Submitted", "Under Review", "Documents Required"]
+        )
+    ).count()
 
-    pending = db.query(func.count(Application.id)).filter(
-        Application.status.in_([
-            "Submitted",
-            "Under Review",
-            "Documents Required"
-        ])
-    ).scalar()
-
-    approved = db.query(func.count(Application.id)).filter(
+    approved = db.query(Application).filter(
         Application.status == "Approved"
-    ).scalar()
+    ).count()
 
-    rejected = db.query(func.count(Application.id)).filter(
+    rejected = db.query(Application).filter(
         Application.status == "Rejected"
-    ).scalar()
+    ).count()
 
     return {
         "total_applications": total,
         "pending_applications": pending,
         "approved_applications": approved,
-        "rejected_applications": rejected
+        "rejected_applications": rejected,
     }
 
-@router.get("/applications")
-def application_queue(
+
+@router.get("/applications", response_model=list[ApplicationResponse])
+def officer_applications(
     db: Session = Depends(get_db),
-    officer=Depends(require_officer)
+    officer: User = Depends(require_officer),
 ):
-
-    applications = db.query(Application).order_by(
-        Application.created_at.desc()
-    ).all()
-
-    return applications
+    return (
+        db.query(Application)
+        .order_by(Application.id.desc())
+        .all()
+    )
