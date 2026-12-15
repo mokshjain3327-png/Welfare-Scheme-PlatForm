@@ -9,7 +9,7 @@ class Scheme(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
-    category = Column(String(100), nullable=False)
+    category = Column(Text, nullable=False)
     level = Column(String(50), nullable=False)
     state = Column(String(100), nullable=True)
     benefits = Column(Text, nullable=True)

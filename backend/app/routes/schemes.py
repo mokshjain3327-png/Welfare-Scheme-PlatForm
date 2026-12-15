@@ -30,11 +30,14 @@ def create_scheme(scheme: SchemeCreate, db: Session = Depends(get_db)):
 
 
 # Get all schemes + Search + Filters
+
 @router.get("/", response_model=list[SchemeResponse])
 def get_schemes(
     search: str = None,
     category: str = None,
     state: str = None,
+    page: int = 1,
+    limit: int = 20,
     db: Session = Depends(get_db)
 ):
     query = db.query(Scheme)
@@ -48,7 +51,7 @@ def get_schemes(
         )
 
     if category:
-        query = query.filter(Scheme.category.ilike(category))
+        query = query.filter(Scheme.category.ilike(f"%{category}%"))
 
     if state:
         query = query.filter(
@@ -58,7 +61,13 @@ def get_schemes(
             )
         )
 
-    return query.order_by(Scheme.id).all()
+    return (
+        query.order_by(Scheme.id)
+        .offset((page - 1) * limit)
+        .limit(min(limit, 100))
+        .all()
+    )
+
 
 
 # Get scheme by ID
