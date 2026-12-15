@@ -1,10 +1,13 @@
 from fastapi import FastAPI
 from sqlalchemy import text
-
+from app.routes.eligibility import router as eligibility_router
 from app.database import engine, Base
 from app.models.scheme import Scheme
 from app.routes.schemes import router as scheme_router
-
+from app.models.application import Application
+from app.routes.applications import router as application_router
+from app.models.status_history import ApplicationStatusHistory
+from app.routes.officer import router as officer_router
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
@@ -13,7 +16,9 @@ app = FastAPI(
 )
 
 app.include_router(scheme_router)
-
+app.include_router(eligibility_router)
+app.include_router(application_router)
+app.include_router(officer_router)
 
 @app.get("/")
 def home():
