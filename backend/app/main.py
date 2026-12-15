@@ -18,6 +18,7 @@ from app.routes.applications import router as application_router
 from app.routes.officer import router as officer_router
 from app.routes.profile import router as profile_router
 from app.routes.documents import router as documents_router
+from app.routes.assistant import router as assistant_router
 
 Base.metadata.create_all(bind=engine)
 
@@ -33,6 +34,7 @@ app.include_router(officer_router)
 app.include_router(auth_router)
 app.include_router(profile_router)
 app.include_router(documents_router)
+app.include_router(assistant_router)
 
 
 @app.get("/")
