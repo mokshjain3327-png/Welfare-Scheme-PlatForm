@@ -3,6 +3,8 @@ from sqlalchemy import text
 from app.routes.eligibility import router as eligibility_router
 from app.database import engine, Base
 from app.models.scheme import Scheme
+from app.models.user import User
+from app.routes.auth import router as auth_router
 from app.routes.schemes import router as scheme_router
 from app.models.application import Application
 from app.routes.applications import router as application_router
@@ -19,6 +21,7 @@ app.include_router(scheme_router)
 app.include_router(eligibility_router)
 app.include_router(application_router)
 app.include_router(officer_router)
+app.include_router(auth_router)
 
 @app.get("/")
 def home():
